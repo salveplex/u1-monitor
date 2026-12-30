@@ -42,4 +42,4 @@ The app sends pause, stop, speed, reprint and delete actions to the selected pri
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © SalveMeum
