@@ -1,5 +1,6 @@
 export function tempsHtml(status: any, tr: (key: string) => string): string {
   const config = status.print_task_config || {};
+  const activeKey = String(status.toolhead?.extruder || "");
   const heaters = ["extruder", "extruder1", "extruder2", "extruder3", "heater_bed"];
   return heaters
     .map((key, i) => {
@@ -22,7 +23,7 @@ export function tempsHtml(status: any, tr: (key: string) => string): string {
         style = ` style="--temp-color:${color};--temp-ink:${lightness > 0.3 ? "#17202c" : "#fff"}"`;
       }
       const name = i === 4 ? tr("bed") : `${tr("nozzle")} ${i + 1}`;
-      return `<div class="temp-card${color ? " has-filament" : ""}"${style}><span>${name}</span><div class="temp-reading"><b>${current}°</b>${target > 0 ? `<small>/${target}°</small>` : ""}</div>${material ? `<em>${material}</em>` : ""}</div>`;
+      return `<div class="temp-card${color ? " has-filament" : ""}${i < 4 && key === activeKey ? " active-nozzle" : ""}"${style}><span>${name}</span><div class="temp-reading"><b>${current}°</b>${target > 0 ? `<small>/${target}°</small>` : ""}</div>${material ? `<em>${material}</em>` : ""}</div>`;
     })
     .join("");
 }

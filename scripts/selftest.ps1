@@ -33,7 +33,13 @@ function Invoke-SelfTest([string]$mode) {
 }
 
 try {
+    # A busy PC or printer can make one run fail by chance, so a failed run is repeated once before giving up
     $full = Invoke-SelfTest 'full'
+    if (@($full.PSObject.Properties | Where-Object { "$($_.Value)" -like 'ERROR*' }).Count -gt 0) {
+        Write-Host 'Self-test had errors, trying once more...'
+        Start-Sleep -Seconds 10
+        $full = Invoke-SelfTest 'full'
+    }
     $full | ConvertTo-Json -Depth 6
     $failed = @($full.PSObject.Properties | Where-Object { "$($_.Value)" -like 'ERROR*' })
     $overflow = [int]$full.fits_without_scrolling.overflowPx

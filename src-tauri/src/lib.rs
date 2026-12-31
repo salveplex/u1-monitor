@@ -67,7 +67,7 @@ fn subscribe_camera(camera: String, on_frame: Channel<InvokeResponseBody>, state
 #[tauri::command]
 async fn status(state: tauri::State<'_, Arc<PrinterState>>) -> Result<Value, String> {
     let ip = state.ip();
-    let url = format!("http://{ip}/printer/objects/query?print_stats&display_status&gcode_move&extruder&extruder1&extruder2&extruder3&heater_bed&print_task_config");
+    let url = format!("http://{ip}/printer/objects/query?print_stats&toolhead&display_status&gcode_move&extruder&extruder1&extruder2&extruder3&heater_bed&print_task_config");
     client().get(url).timeout(Duration::from_secs(5)).send().await
         .map_err(|e| e.to_string())?.error_for_status().map_err(|e| e.to_string())?
         .json::<Value>().await.map_err(|e| e.to_string())

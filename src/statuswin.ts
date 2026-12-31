@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { confirmDialog } from "./dialog";
-import { t } from "./i18n";
+import { clockTime, t } from "./i18n";
 import { tempsHtml } from "./temps";
 
 /** The print-status card in its own window: progress, Pause / Stop / Speed and temperatures. */
@@ -72,8 +72,7 @@ async function update() {
   const remain = active && estimateSeconds > Number(p.print_duration || 0) ? estimateSeconds - Number(p.print_duration || 0) : 0;
   $("remaining").textContent = active ? duration(remain) : "—";
   $("layer").textContent = active ? `${p.info?.current_layer ?? "—"} / ${p.info?.total_layer ?? "—"}` : "—";
-  $("finish").textContent =
-    active && remain ? new Date(Date.now() + remain * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—";
+  $("finish").textContent = active && remain ? clockTime(new Date(Date.now() + remain * 1000)) : "—";
   $("pause").textContent = state === "paused" ? "▶  " + t("resume") : "Ⅱ  " + t("pause");
   for (const id of ["pause", "speed", "stop"]) ($(id) as HTMLButtonElement).disabled = !active;
   const speed = Math.round(Number(s.gcode_move?.speed_factor || 1) * 100);

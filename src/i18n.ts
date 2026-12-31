@@ -44,7 +44,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "Delete this history entry?",
     yesPrint: "Start this print again?",
     local: "LOCAL CONNECTION",
-    preview: "U1 MONITOR v3.0.2",
+    preview: "U1 MONITOR v3.0.3",
   },
   nb: {
     monitor: "Monitor",
@@ -90,7 +90,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "Slette denne historikkoppføringen?",
     yesPrint: "Starte denne utskriften igjen?",
     local: "LOKAL TILKOBLING",
-    preview: "U1 MONITOR v3.0.2",
+    preview: "U1 MONITOR v3.0.3",
   },
   de: {
     monitor: "Monitor",
@@ -136,7 +136,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "Diesen Verlaufseintrag löschen?",
     yesPrint: "Diesen Auftrag erneut starten?",
     local: "LOKALE VERBINDUNG",
-    preview: "U1 MONITOR v3.0.2",
+    preview: "U1 MONITOR v3.0.3",
   },
   fr: {
     monitor: "Moniteur",
@@ -182,7 +182,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "Supprimer cette entrée ?",
     yesPrint: "Relancer cette impression ?",
     local: "CONNEXION LOCALE",
-    preview: "U1 MONITOR v3.0.2",
+    preview: "U1 MONITOR v3.0.3",
   },
   es: {
     monitor: "Monitor",
@@ -228,7 +228,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "¿Eliminar esta entrada?",
     yesPrint: "¿Iniciar esta impresión otra vez?",
     local: "CONEXIÓN LOCAL",
-    preview: "U1 MONITOR v3.0.2",
+    preview: "U1 MONITOR v3.0.3",
   },
 };
 const extra: Record<Lang, Record<string, string>> = {
@@ -524,3 +524,14 @@ export function currentLang(): Lang {
   return (["en", "nb", "de", "fr", "es"].includes(code) ? code : code === "no" ? "nb" : "en") as Lang;
 }
 export const t = (key: string) => words[currentLang()][key] || extra[currentLang()][key] || words.en[key] || extra.en[key] || key;
+
+const clockLocale: Record<Lang, string | undefined> = { en: undefined, nb: "nb-NO", de: "de-DE", fr: "fr-FR", es: "es-ES" };
+/** Hours and minutes in the app language: 24-hour clock for Norwegian, German, French and Spanish; English follows the system. */
+export function clockTime(date: Date): string {
+  const lang = currentLang();
+  return date.toLocaleTimeString(clockLocale[lang], {
+    hour: "2-digit",
+    minute: "2-digit",
+    ...(lang === "en" ? {} : { hourCycle: "h23" as const }),
+  });
+}
