@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { subscribeCamera } from "./camera";
+import { offerUpdate } from "./updatecheck";
 
 /** Used by scripts/screenshots.ps1: walk through the main views and signal when each one is ready to capture. */
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -95,6 +96,35 @@ async function selftest() {
     const after = frames - start - whileHidden;
     return { framesIn3sShown: whileShown, framesIn3sHidden: whileHidden, framesAfterShow: after, visibilityWhileHidden: state };
   });
+  await step("update_window", async () => {
+    const done = offerUpdate({ current: "3.0.4", latest: "9.9.9", available: true, bytes: 8300000 }, () => {});
+    await wait(500);
+    const box = document.querySelector(".dialog-box");
+    const shown = !!box;
+    const text = box?.textContent || "";
+    const link = box?.querySelector<HTMLButtonElement>(".dialog-link")?.textContent || "";
+    const buttons = Array.from(box?.querySelectorAll<HTMLButtonElement>(".dialog-actions button") || []).map((b) => b.textContent);
+    await invoke("shot_mark", { name: "update-dialog" });
+    await wait(1200);
+    box?.querySelector<HTMLButtonElement>(".dialog-actions button")?.click();
+    const accepted = await done;
+    const snoozed = JSON.parse(localStorage.getItem("u1-update-snooze") || "null");
+    localStorage.removeItem("u1-update-snooze");
+    const badVersionRejected = await invoke("open_whats_new", { version: "1.0 & calc" }).then(
+      () => false,
+      () => true,
+    );
+    return {
+      shown,
+      hasVersion: text.includes("v9.9.9"),
+      link,
+      buttons,
+      laterReturnsFalse: accepted === false,
+      snoozedVersion: snoozed?.version,
+      dialogGone: !document.querySelector(".dialog-box"),
+      badVersionRejected,
+    };
+  });
   await step("window_memory_move", async () => {
     await invoke("shot_move_main", { x: 137, y: 143, w: 640, h: 860 });
     await wait(1500);
@@ -124,6 +154,12 @@ async function run() {
   await invoke("shot_mark", { name: "printer-menu" });
   await wait(3500);
   document.querySelector<HTMLButtonElement>("#connect")!.click();
+  const offered = offerUpdate({ current: "3.0.4", latest: "3.0.5", available: true, bytes: 8300000 }, () => {});
+  await wait(600);
+  await invoke("shot_mark", { name: "update-dialog" });
+  await wait(3500);
+  document.querySelector<HTMLButtonElement>(".dialog-actions button")?.click();
+  await offered;
   const win = getCurrentWindow();
   const full = (await win.innerSize()).toLogical(await win.scaleFactor());
   view("statistics");

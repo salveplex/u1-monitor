@@ -44,6 +44,7 @@ try {
     $failed = @($full.PSObject.Properties | Where-Object { "$($_.Value)" -like 'ERROR*' })
     $overflow = [int]$full.fits_without_scrolling.overflowPx
     $rest = $full.rests_when_hidden
+    $upd = $full.update_window
     foreach ($f in Get-ChildItem $pictures -Filter '*-00000000-000000.*' -ErrorAction SilentlyContinue) {
         $b = [IO.File]::ReadAllBytes($f.FullName)
         $kind = if ($b[0] -eq 0xFF -and $b[1] -eq 0xD8) { 'JPEG' } elseif ($b[1] -eq 0x50 -and $b[2] -eq 0x4E) { 'PNG' } elseif ($b[0] -eq 0x42 -and $b[1] -eq 0x4D) { 'BMP' } else { 'unknown' }
@@ -58,6 +59,7 @@ try {
     if ($failed.Count -gt 0) { throw "Self-test failed: $($failed.Name -join ', ')" }
     if ($rest.framesIn3sHidden -gt 3) { throw "The camera streams keep running while the window is hidden ($($rest.framesIn3sHidden) frames)" }
     if ($rest.framesAfterShow -lt 5) { throw "The camera did not resume after the window was shown ($($rest.framesAfterShow) frames)" }
+    if (-not ($upd.shown -and $upd.hasVersion -and $upd.laterReturnsFalse -and $upd.snoozedVersion -eq '9.9.9' -and $upd.dialogGone -and $upd.badVersionRejected -and $upd.buttons.Count -eq 2)) { throw 'The update window does not work' }
     if ($overflow -gt 2) { throw "The Monitor view needs scrolling ($overflow px)" }
     if (-not $restoredOk) { throw 'Window position was not restored' }
     'SELF-TEST PASSED'

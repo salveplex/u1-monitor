@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { confirmDialog } from "./dialog";
+import { offerUpdate, startUpdateChecks } from "./updatecheck";
 import { t } from "./i18n";
 
 type AppInfo = { version: string; previous: string | null };
@@ -109,12 +110,7 @@ item("update").onclick = async () => {
       await confirmDialog(t("upToDate").replace("{v}", check.current), t("ok"), true);
       return;
     }
-    const message = t("updateAvailable")
-      .replace("{v}", check.latest)
-      .replace("{mb}", (check.bytes / 1048576).toFixed(1));
-    if (!(await confirmDialog(message, t("installNow")))) return;
-    toast(t("downloading"));
-    await invoke("install_latest");
+    await offerUpdate(check, toast);
   } catch (e) {
     toast(`${t("updateFailed")}: ${e}`);
   }
@@ -132,3 +128,7 @@ item("revert").onclick = async () => {
 listen("tray-mini", () => document.getElementById("miniview")?.click());
 window.addEventListener("u1-language-changed", () => void refresh());
 void refresh();
+// Look for new versions in the background, except while screenshots or the self-test run.
+invoke<string | null>("shot_mode")
+  .then((mode) => mode === null && startUpdateChecks(toast))
+  .catch(() => {});

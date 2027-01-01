@@ -66,3 +66,7 @@ body.status-window-body{overflow:hidden}
 [data-theme=light] .timelapse-row,[data-theme=light] .tl-list{border-color:#9bb4d0}
 [data-theme=light] .timelapse-row button,[data-theme=light] .status-detach,[data-theme=light] .sw-head .window button{color:#223c5b;background:#ffffffa0;border-color:#9bb4d0}
 .imagebox .expand{right:auto;left:8px}
+.dialog-title{margin:0 0 10px;font-size:16px;letter-spacing:-.2px}
+.dialog-link{display:block;margin:-6px 0 18px;padding:0;border:0;background:none;color:#8cc0ff;font:inherit;font-weight:600;text-align:left;text-decoration:underline;cursor:pointer}
+.dialog-link:hover{color:#b7d8ff}
+[data-theme=light] .dialog-link{color:#1f5db8}

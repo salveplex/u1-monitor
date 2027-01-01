@@ -44,7 +44,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "Delete this history entry?",
     yesPrint: "Start this print again?",
     local: "LOCAL CONNECTION",
-    preview: "U1 MONITOR v3.0.4",
+    preview: "U1 MONITOR v3.0.5",
   },
   nb: {
     monitor: "Monitor",
@@ -90,7 +90,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "Slette denne historikkoppføringen?",
     yesPrint: "Starte denne utskriften igjen?",
     local: "LOKAL TILKOBLING",
-    preview: "U1 MONITOR v3.0.4",
+    preview: "U1 MONITOR v3.0.5",
   },
   de: {
     monitor: "Monitor",
@@ -136,7 +136,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "Diesen Verlaufseintrag löschen?",
     yesPrint: "Diesen Auftrag erneut starten?",
     local: "LOKALE VERBINDUNG",
-    preview: "U1 MONITOR v3.0.4",
+    preview: "U1 MONITOR v3.0.5",
   },
   fr: {
     monitor: "Moniteur",
@@ -182,7 +182,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "Supprimer cette entrée ?",
     yesPrint: "Relancer cette impression ?",
     local: "CONNEXION LOCALE",
-    preview: "U1 MONITOR v3.0.4",
+    preview: "U1 MONITOR v3.0.5",
   },
   es: {
     monitor: "Monitor",
@@ -228,11 +228,16 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "¿Eliminar esta entrada?",
     yesPrint: "¿Iniciar esta impresión otra vez?",
     local: "CONEXIÓN LOCAL",
-    preview: "U1 MONITOR v3.0.4",
+    preview: "U1 MONITOR v3.0.5",
   },
 };
 const extra: Record<Lang, Record<string, string>> = {
   en: {
+    updTitle: "New version available",
+    updBody: "U1 Monitor {v} is ready to install ({mb} MB). You are using {c}. Your current version is kept, so you can go back.",
+    updWhatsNew: "See what is new in {v}",
+    updLater: "Later",
+    updNow: "Update now",
     menu: "Menu",
     toTray: "Minimize to tray",
     installUpdate: "Install update…",
@@ -289,6 +294,11 @@ const extra: Record<Lang, Record<string, string>> = {
     backToApp: "Back to app",
   },
   nb: {
+    updTitle: "Ny versjon tilgjengelig",
+    updBody: "U1 Monitor {v} er klar til å installeres ({mb} MB). Du bruker {c}. Gjeldende versjon lagres, så du kan gå tilbake.",
+    updWhatsNew: "Se hva som er nytt i {v}",
+    updLater: "Senere",
+    updNow: "Oppdater nå",
     menu: "Meny",
     toTray: "Minimer til systemfeltet",
     installUpdate: "Installer oppdatering…",
@@ -345,6 +355,12 @@ const extra: Record<Lang, Record<string, string>> = {
     backToApp: "Tilbake til appen",
   },
   de: {
+    updTitle: "Neue Version verfügbar",
+    updBody:
+      "U1 Monitor {v} kann installiert werden ({mb} MB). Sie verwenden {c}. Die aktuelle Version bleibt gespeichert, Sie können zurückwechseln.",
+    updWhatsNew: "Neuerungen in {v} ansehen",
+    updLater: "Später",
+    updNow: "Jetzt aktualisieren",
     menu: "Menü",
     toTray: "In den Infobereich minimieren",
     installUpdate: "Update installieren…",
@@ -401,6 +417,12 @@ const extra: Record<Lang, Record<string, string>> = {
     backToApp: "Zurück zur App",
   },
   fr: {
+    updTitle: "Nouvelle version disponible",
+    updBody:
+      "U1 Monitor {v} est prêt à être installé ({mb} Mo). Vous utilisez {c}. La version actuelle est conservée, vous pouvez y revenir.",
+    updWhatsNew: "Voir les nouveautés de la version {v}",
+    updLater: "Plus tard",
+    updNow: "Mettre à jour",
     menu: "Menu",
     toTray: "Réduire dans la zone de notification",
     installUpdate: "Installer une mise à jour…",
@@ -457,6 +479,12 @@ const extra: Record<Lang, Record<string, string>> = {
     backToApp: "Retour à l’application",
   },
   es: {
+    updTitle: "Nueva versión disponible",
+    updBody:
+      "U1 Monitor {v} está listo para instalar ({mb} MB). Estás usando {c}. Tu versión actual se conserva, así que puedes volver a ella.",
+    updWhatsNew: "Ver las novedades de la versión {v}",
+    updLater: "Más tarde",
+    updNow: "Actualizar ahora",
     menu: "Menú",
     toTray: "Minimizar a la bandeja",
     installUpdate: "Instalar actualización…",

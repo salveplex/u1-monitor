@@ -41,7 +41,7 @@ $env:U1_SHOT_IP = $PrinterIp
 $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $work 'u1shot-profile'
 $proc = Start-Process $exe -PassThru
 try {
-    foreach ($name in 'monitor', 'printer-menu', 'statistics', 'history', 'history-detail', 'mini') {
+    foreach ($name in 'monitor', 'printer-menu', 'update-dialog', 'statistics', 'history', 'history-detail', 'mini') {
         $marker = Join-Path $work "$name.ready"
         $deadline = (Get-Date).AddSeconds(60)
         while (-not (Test-Path $marker)) {

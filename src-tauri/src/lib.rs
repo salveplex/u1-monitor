@@ -54,6 +54,10 @@ fn valid_ip(ip: &str) -> Result<String, String> {
     Ok(address.to_string())
 }
 
+/// True while at least one window is on screen.
+#[tauri::command]
+fn app_active(state: tauri::State<'_, Arc<PrinterState>>) -> bool { state.is_active() }
+
 #[tauri::command]
 fn set_printer(ip: String, state: tauri::State<'_, Arc<PrinterState>>) -> Result<(), String> {
     let valid = valid_ip(&ip)?;
@@ -336,7 +340,7 @@ pub fn run() {
             tauri::async_runtime::spawn(tray::tray_loop(app.handle().clone(), app.state::<Arc<PrinterState>>().inner().clone(), app.state::<Arc<extras::Notify>>().inner().clone()));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![set_printer, subscribe_camera, status, snapshot, control, history, history_totals, job_estimate, thumbnail, history_action, screen_touch, detach_camera, dock_camera, open_mini_camera, exit_miniview, tray::set_tray_labels, tray::app_info, tray::check_update, tray::install_latest, tray::revert_update, tray::autostart_enabled, tray::set_autostart, extras::window_restored, extras::shot_move_main, extras::save_snapshot, extras::reveal_snapshot, extras::discover_printers, extras::printer_name, extras::timelapse_get, extras::timelapse_set, extras::timelapse_files, extras::open_timelapse, extras::set_notifications, tray::shot_mode, tray::shot_mark, tray::shot_selftest, tray::shot_show_main, tray::quit_app, tray::hide_to_tray])
+        .invoke_handler(tauri::generate_handler![app_active, tray::open_whats_new, set_printer, subscribe_camera, status, snapshot, control, history, history_totals, job_estimate, thumbnail, history_action, screen_touch, detach_camera, dock_camera, open_mini_camera, exit_miniview, tray::set_tray_labels, tray::app_info, tray::check_update, tray::install_latest, tray::revert_update, tray::autostart_enabled, tray::set_autostart, extras::window_restored, extras::shot_move_main, extras::save_snapshot, extras::reveal_snapshot, extras::discover_printers, extras::printer_name, extras::timelapse_get, extras::timelapse_set, extras::timelapse_files, extras::open_timelapse, extras::set_notifications, tray::shot_mode, tray::shot_mark, tray::shot_selftest, tray::shot_show_main, tray::quit_app, tray::hide_to_tray])
         .run(tauri::generate_context!())
         .expect("error while running U1 Monitor preview");
 }

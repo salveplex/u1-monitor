@@ -263,6 +263,14 @@ pub async fn check_update(app: AppHandle) -> Result<UpdateCheck, String> {
     Ok(UpdateCheck { current, latest: release.version, available, bytes: release.bytes })
 }
 
+/// Open the "what is new" part of the website for a version in the default browser.
+#[tauri::command]
+pub fn open_whats_new(version: String) -> Result<(), String> {
+    if version.is_empty() || !version.chars().all(|c| c.is_ascii_digit() || c == '.') { return Err("Bad version".into()); }
+    std::process::Command::new("explorer.exe").arg(format!("{SITE}/#v{version}")).spawn().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 /// Download and verify the newest build, keep the running one as `.previous` and put the new one in place.
 /// Returns the installed version; the caller restarts the app.
 async fn apply_update(site: &str, exe: &std::path::Path, current: &str) -> Result<String, String> {
