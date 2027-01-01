@@ -43,6 +43,7 @@ try {
     $full | ConvertTo-Json -Depth 6
     $failed = @($full.PSObject.Properties | Where-Object { "$($_.Value)" -like 'ERROR*' })
     $overflow = [int]$full.fits_without_scrolling.overflowPx
+    $rest = $full.rests_when_hidden
     foreach ($f in Get-ChildItem $pictures -Filter '*-00000000-000000.*' -ErrorAction SilentlyContinue) {
         $b = [IO.File]::ReadAllBytes($f.FullName)
         $kind = if ($b[0] -eq 0xFF -and $b[1] -eq 0xD8) { 'JPEG' } elseif ($b[1] -eq 0x50 -and $b[2] -eq 0x4E) { 'PNG' } elseif ($b[0] -eq 0x42 -and $b[1] -eq 0x4D) { 'BMP' } else { 'unknown' }
@@ -55,6 +56,8 @@ try {
     "second launch opened at: " + ($again | ConvertTo-Json -Compress)
     $restoredOk = ($again.x -eq 137 -and $again.y -eq 143 -and $again.w -eq 640)
     if ($failed.Count -gt 0) { throw "Self-test failed: $($failed.Name -join ', ')" }
+    if ($rest.framesIn3sHidden -gt 3) { throw "The camera streams keep running while the window is hidden ($($rest.framesIn3sHidden) frames)" }
+    if ($rest.framesAfterShow -lt 5) { throw "The camera did not resume after the window was shown ($($rest.framesAfterShow) frames)" }
     if ($overflow -gt 2) { throw "The Monitor view needs scrolling ($overflow px)" }
     if (-not $restoredOk) { throw 'Window position was not restored' }
     'SELF-TEST PASSED'

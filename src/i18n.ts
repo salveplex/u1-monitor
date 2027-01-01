@@ -44,7 +44,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "Delete this history entry?",
     yesPrint: "Start this print again?",
     local: "LOCAL CONNECTION",
-    preview: "U1 MONITOR v3.0.3",
+    preview: "U1 MONITOR v3.0.4",
   },
   nb: {
     monitor: "Monitor",
@@ -90,7 +90,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "Slette denne historikkoppføringen?",
     yesPrint: "Starte denne utskriften igjen?",
     local: "LOKAL TILKOBLING",
-    preview: "U1 MONITOR v3.0.3",
+    preview: "U1 MONITOR v3.0.4",
   },
   de: {
     monitor: "Monitor",
@@ -136,7 +136,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "Diesen Verlaufseintrag löschen?",
     yesPrint: "Diesen Auftrag erneut starten?",
     local: "LOKALE VERBINDUNG",
-    preview: "U1 MONITOR v3.0.3",
+    preview: "U1 MONITOR v3.0.4",
   },
   fr: {
     monitor: "Moniteur",
@@ -182,7 +182,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "Supprimer cette entrée ?",
     yesPrint: "Relancer cette impression ?",
     local: "CONNEXION LOCALE",
-    preview: "U1 MONITOR v3.0.3",
+    preview: "U1 MONITOR v3.0.4",
   },
   es: {
     monitor: "Monitor",
@@ -228,7 +228,7 @@ const words: Record<Lang, Record<string, string>> = {
     yesDelete: "¿Eliminar esta entrada?",
     yesPrint: "¿Iniciar esta impresión otra vez?",
     local: "CONEXIÓN LOCAL",
-    preview: "U1 MONITOR v3.0.3",
+    preview: "U1 MONITOR v3.0.4",
   },
 };
 const extra: Record<Lang, Record<string, string>> = {

@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { subscribeCamera } from "./camera";
 
 /** Used by scripts/screenshots.ps1: walk through the main views and signal when each one is ready to capture. */
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -77,6 +78,22 @@ async function selftest() {
   await step("fits_without_scrolling", () => {
     const m = q<HTMLElement>("main");
     return { overflowPx: m.scrollHeight - m.clientHeight, windowInner: window.innerHeight };
+  });
+  await step("rests_when_hidden", async () => {
+    let frames = 0;
+    await subscribeCamera("built", () => frames++);
+    await wait(3000);
+    const whileShown = frames;
+    await invoke("hide_to_tray");
+    await wait(2500);
+    const start = frames;
+    const state = document.visibilityState;
+    await wait(3000);
+    const whileHidden = frames - start;
+    await invoke("shot_show_main");
+    await wait(3500);
+    const after = frames - start - whileHidden;
+    return { framesIn3sShown: whileShown, framesIn3sHidden: whileHidden, framesAfterShow: after, visibilityWhileHidden: state };
   });
   await step("window_memory_move", async () => {
     await invoke("shot_move_main", { x: 137, y: 143, w: 640, h: 860 });

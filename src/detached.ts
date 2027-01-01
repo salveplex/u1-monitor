@@ -28,9 +28,11 @@ if (camera === "screen") {
     busy = true;
     try {
       show(await invoke<string>("snapshot"));
-    } catch {
-      $("detached-wait").textContent = t("reconnecting") + "…";
-      $("detached-wait").classList.remove("hidden");
+    } catch (e) {
+      if (String(e) !== "paused") {
+        $("detached-wait").textContent = t("reconnecting") + "…";
+        $("detached-wait").classList.remove("hidden");
+      }
     } finally {
       busy = false;
     }

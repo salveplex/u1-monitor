@@ -393,6 +393,14 @@ pub fn prepare_shot(app: &AppHandle) {
 #[tauri::command]
 pub fn quit_app(app: AppHandle) { app.exit(0); }
 
+/// Self-test only: bring the main window back after the test hid it.
+#[tauri::command]
+pub fn shot_show_main(app: AppHandle) -> Result<(), String> {
+    shot_dir().ok_or("Not in self-test mode")?;
+    show_main(&app);
+    Ok(())
+}
+
 #[tauri::command]
 pub fn hide_to_tray(app: AppHandle) -> Result<(), String> {
     for (label, window) in app.webview_windows() {

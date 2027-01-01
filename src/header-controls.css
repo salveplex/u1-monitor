@@ -74,6 +74,4 @@ header{position:relative;z-index:10;overflow:visible}
 .mini-body .resize-grip{background:#142137a8;border-radius:5px}
 #temps .temp-card{position:relative}
 #temps .temp-card.active-nozzle{border-color:#7fe3b4;box-shadow:0 0 0 2px #7fe3b4,0 0 14px #7fe3b4aa}
-#temps .temp-card.active-nozzle::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#7fe3b4;box-shadow:0 0 0 2px #0006;animation:nozzle-pulse 1.4s ease-in-out infinite}
-@keyframes nozzle-pulse{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){#temps .temp-card.active-nozzle::after{animation:none}}
+#temps .temp-card.active-nozzle::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#7fe3b4;box-shadow:0 0 0 2px #0006}

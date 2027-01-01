@@ -1,6 +1,6 @@
 [package]
 name = "u1monitorrustprototype"
-version = "3.0.3"
+version = "3.0.4"
 description = "Snapmaker U1 desktop monitor"
 authors = ["U1 Monitor"]
 edition = "2024"

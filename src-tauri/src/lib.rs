@@ -2,7 +2,7 @@ use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::Value;
 use std::net::Ipv4Addr;
 use std::sync::{Arc, LazyLock, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::{Emitter, Manager};
 use tauri::{WebviewUrl, WebviewWindowBuilder, WindowEvent};
@@ -15,6 +15,8 @@ pub struct PrinterState {
     /// Open binary channels, one per window that watches a camera.
     feeds: Mutex<Vec<(&'static str, Channel<InvokeResponseBody>)>>,
     frames: Mutex<std::collections::HashMap<String, Vec<u8>>>,
+    /// False while every window is hidden or minimized: camera streams are then paused to save CPU, GPU and printer load.
+    active: std::sync::atomic::AtomicBool,
 }
 
 static HTTP: LazyLock<reqwest::Client> = LazyLock::new(|| {
@@ -26,6 +28,8 @@ pub fn client() -> reqwest::Client { HTTP.clone() }
 impl PrinterState {
     /// Current printer address; survives a poisoned lock.
     pub fn ip(&self) -> String { self.ip.lock().map(|g| g.clone()).unwrap_or_else(|e| e.into_inner().clone()) }
+
+    pub fn is_active(&self) -> bool { self.active.load(std::sync::atomic::Ordering::Relaxed) }
 
     fn has_viewers(&self, camera: &str) -> bool {
         self.feeds.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|(name, _)| *name == camera)
@@ -75,6 +79,7 @@ async fn status(state: tauri::State<'_, Arc<PrinterState>>) -> Result<Value, Str
 
 #[tauri::command]
 async fn snapshot(state: tauri::State<'_, Arc<PrinterState>>) -> Result<String, String> {
+    if !state.is_active() { return Err("paused".into()); } // every window is hidden: nobody is looking
     let ip = state.ip();
     let bytes = client().get(format!("http://{ip}/screen/snapshot"))
         .timeout(Duration::from_secs(4)).send().await.map_err(|e| e.to_string())?
@@ -261,6 +266,10 @@ fn jpeg_frame(data: &[u8]) -> Option<(usize, usize)> {
 async fn camera_loop(state: Arc<PrinterState>, camera: &'static str, path: &'static str) {
     let client = client();
     loop {
+        if !state.is_active() {
+            tokio::time::sleep(Duration::from_millis(500)).await;
+            continue;
+        }
         let ip = state.ip();
         if let Ok(response) = client.get(format!("http://{ip}{path}")).send().await
             && response.status().is_success()
@@ -268,18 +277,19 @@ async fn camera_loop(state: Arc<PrinterState>, camera: &'static str, path: &'sta
             {
                 let mut response = response;
                 let mut buffer = Vec::with_capacity(512_000);
-                let mut last_emit = Instant::now() - Duration::from_secs(1);
                 loop {
-                    if state.ip() != ip { break; }
+                    if state.ip() != ip || !state.is_active() { break; }
                     let chunk = tokio::time::timeout(Duration::from_secs(6), response.chunk()).await;
                     match chunk {
                         Ok(Ok(Some(bytes))) => buffer.extend_from_slice(&bytes),
                         _ => break,
                     }
+                    // No frame-rate cap: every picture the printer sends is shown as soon as it is complete.
+                    // If several complete pictures arrived together, only the newest one is sent, so the view never lags behind.
                     while let Some((start, end)) = jpeg_frame(&buffer) {
-                        if last_emit.elapsed() >= Duration::from_millis(75) && state.has_viewers(camera) {
+                        let newer_waiting = jpeg_frame(&buffer[end..]).is_some();
+                        if !newer_waiting && state.has_viewers(camera) {
                             state.broadcast(camera, &buffer[start..end]);
-                            last_emit = Instant::now();
                         }
                         buffer.drain(..end);
                     }
@@ -297,9 +307,19 @@ pub fn run() {
     #[cfg(windows)]
     let builder = builder.plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--hidden"])));
     builder
-        .manage(Arc::new(PrinterState { ip: Mutex::new("10.0.0.16".into()), feeds: Mutex::new(Vec::new()), frames: Mutex::new(Default::default()) }))
+        .manage(Arc::new(PrinterState { ip: Mutex::new("10.0.0.16".into()), feeds: Mutex::new(Vec::new()), frames: Mutex::new(Default::default()), active: std::sync::atomic::AtomicBool::new(true) }))
         .setup(|app| {
             let state = app.state::<Arc<PrinterState>>().inner().clone();
+            let watcher = state.clone();
+            let handle = app.handle().clone();
+            // Every half second: is any window actually on screen? If not, the camera streams rest.
+            tauri::async_runtime::spawn(async move {
+                loop {
+                    let shown = handle.webview_windows().values().any(|w| w.is_visible().unwrap_or(true) && !w.is_minimized().unwrap_or(false));
+                    watcher.active.store(shown, std::sync::atomic::Ordering::Relaxed);
+                    tokio::time::sleep(Duration::from_millis(500)).await;
+                }
+            });
             tauri::async_runtime::spawn(camera_loop(state.clone(), "built", "/webcam/stream.mjpg?fps=30"));
             tauri::async_runtime::spawn(camera_loop(state, "usb", "/webcam2/stream.mjpg?fps=30"));
             app.manage(extras::Memory::load(app.handle()));
@@ -316,7 +336,7 @@ pub fn run() {
             tauri::async_runtime::spawn(tray::tray_loop(app.handle().clone(), app.state::<Arc<PrinterState>>().inner().clone(), app.state::<Arc<extras::Notify>>().inner().clone()));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![set_printer, subscribe_camera, status, snapshot, control, history, history_totals, job_estimate, thumbnail, history_action, screen_touch, detach_camera, dock_camera, open_mini_camera, exit_miniview, tray::set_tray_labels, tray::app_info, tray::check_update, tray::install_latest, tray::revert_update, tray::autostart_enabled, tray::set_autostart, extras::window_restored, extras::shot_move_main, extras::save_snapshot, extras::reveal_snapshot, extras::discover_printers, extras::printer_name, extras::timelapse_get, extras::timelapse_set, extras::timelapse_files, extras::open_timelapse, extras::set_notifications, tray::shot_mode, tray::shot_mark, tray::shot_selftest, tray::quit_app, tray::hide_to_tray])
+        .invoke_handler(tauri::generate_handler![set_printer, subscribe_camera, status, snapshot, control, history, history_totals, job_estimate, thumbnail, history_action, screen_touch, detach_camera, dock_camera, open_mini_camera, exit_miniview, tray::set_tray_labels, tray::app_info, tray::check_update, tray::install_latest, tray::revert_update, tray::autostart_enabled, tray::set_autostart, extras::window_restored, extras::shot_move_main, extras::save_snapshot, extras::reveal_snapshot, extras::discover_printers, extras::printer_name, extras::timelapse_get, extras::timelapse_set, extras::timelapse_files, extras::open_timelapse, extras::set_notifications, tray::shot_mode, tray::shot_mark, tray::shot_selftest, tray::shot_show_main, tray::quit_app, tray::hide_to_tray])
         .run(tauri::generate_context!())
         .expect("error while running U1 Monitor preview");
 }
